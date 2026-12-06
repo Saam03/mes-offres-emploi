@@ -24,7 +24,7 @@ const ZONES = {
   ch: { label: "Suisse", country: "Suisse", adzuna: { country: "ch" }, jsearch: { country: "ch", place: "Switzerland" } },
   in: { label: "Inde", country: "Inde", adzuna: { country: "in" }, jsearch: { country: "in", place: "India" } },
   lu: { label: "Luxembourg", country: "Luxembourg", jsearch: { country: "lu", place: "Luxembourg" } },
-  jp: { label: "Japon", country: "Japon", jsearch: { country: "jp", place: "Japan" } },
+  jp: { label: "Japon", country: "Japon", jsearch: { country: "jp", place: "Tokyo, Japan" } },
 };
 
 const has = {
@@ -94,10 +94,11 @@ async function jsearchOnce(zone, kw) {
   const j = await getJSON(`https://jsearch.p.rapidapi.com/search-v2?${p}`, { headers: { "X-RapidAPI-Key": ENV.JSEARCH_API_KEY, "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } });
   // /search-v2 renvoie { data: { jobs: [...] } } (l'ancien /search renvoyait { data: [...] })
   const list = Array.isArray(j.data) ? j.data : (j.data?.jobs || j.jobs || []);
+  if (list[0] && zone === ZONES.paris) console.log(`JSearch : champs reçus : ${Object.keys(list[0]).join(", ")}`);
   if (!list.length) console.log(`JSearch (${zone.label}) : 0 offre, clés de la réponse : ${Object.keys(j.data || j).join(", ")}`);
   return list.map(o => ({
     source: "JSearch", title: o.job_title || o.title, company: o.employer_name || o.company_name || "Entreprise non précisée",
-    location: [o.job_city, o.job_country].filter(Boolean).join(", ") || zone.label, date: o.job_posted_at_datetime_utc,
+    location: [o.job_city, o.job_country].filter(Boolean).join(", ") || o.job_location || zone.label, date: o.job_posted_at_datetime_utc || (o.job_posted_at_timestamp ? new Date(o.job_posted_at_timestamp * 1000).toISOString() : null) || o.job_posted_at || o.date_posted || null,
     contract: o.job_employment_type || "", description: o.job_description, url: o.job_apply_link || o.job_google_link,
   }));
 }

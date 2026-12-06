@@ -91,9 +91,12 @@ function jsearch(zone, kw) {
 async function jsearchOnce(zone, kw) {
   // Une seule requête par zone (tous les métiers) pour rester dans le quota gratuit.
   const p = new URLSearchParams({ query: `${kw.split(",").join(" OR ")} in ${zone.jsearch.place}`, country: zone.jsearch.country, date_posted: "month", num_pages: "1" });
-  const j = await getJSON(`https://jsearch.p.rapidapi.com/search?${p}`, { headers: { "X-RapidAPI-Key": ENV.JSEARCH_API_KEY, "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } });
-  return (j.data || []).map(o => ({
-    source: "JSearch", title: o.job_title, company: o.employer_name || "Entreprise non précisée",
+  const j = await getJSON(`https://jsearch.p.rapidapi.com/search-v2?${p}`, { headers: { "X-RapidAPI-Key": ENV.JSEARCH_API_KEY, "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } });
+  // /search-v2 renvoie { data: { jobs: [...] } } (l'ancien /search renvoyait { data: [...] })
+  const list = Array.isArray(j.data) ? j.data : (j.data?.jobs || j.jobs || []);
+  if (!list.length) console.log(`JSearch (${zone.label}) : 0 offre, clés de la réponse : ${Object.keys(j.data || j).join(", ")}`);
+  return list.map(o => ({
+    source: "JSearch", title: o.job_title || o.title, company: o.employer_name || o.company_name || "Entreprise non précisée",
     location: [o.job_city, o.job_country].filter(Boolean).join(", ") || zone.label, date: o.job_posted_at_datetime_utc,
     contract: o.job_employment_type || "", description: o.job_description, url: o.job_apply_link || o.job_google_link,
   }));

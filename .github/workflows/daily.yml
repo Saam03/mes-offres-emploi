@@ -22,8 +22,6 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
-          FRANCE_TRAVAIL_CLIENT_ID: ${{ secrets.FRANCE_TRAVAIL_CLIENT_ID }}
-          FRANCE_TRAVAIL_CLIENT_SECRET: ${{ secrets.FRANCE_TRAVAIL_CLIENT_SECRET }}
           JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
           KEYWORDS: ${{ vars.KEYWORDS }}
         run: node scripts/fetch-jobs.js

@@ -13,7 +13,8 @@ if (fs.existsSync(envFile)) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
 }
-const ENV = process.env;
+// Nettoie les espaces ou retours à la ligne collés par erreur avec les clés.
+const ENV = Object.fromEntries(Object.entries(process.env).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
 const KEYWORDS = (ENV.KEYWORDS || "data engineer,analytics engineer,data analyst").split(",").map(s => s.trim()).filter(Boolean);
 
 // --- Zones de recherche ---

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes offres d'emploi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, net, outil de travail personnel — on ouvre et on voit tout de suite ses meilleures pistes.
+   IDEA: une étiquette de pharmacie — chaque offre est une boîte étiquetée avec sa "posologie" de compatibilité.
+   PICTURE: la liste d'offres elle-même, chaque carte portant un grand anneau de score.
+   COLOUR and TYPE: blanc, émeraude #00a86b dominant, rose pâle #ffd6e0 en appui, noir; Schibsted Grotesk.
+   LAYOUT: bandeau émeraude (titre + CV), barre de filtres, grille de cartes; empilé sous 600px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eaf5ef);--soft:light-dark(#5a615d,#9fb3a8);
+--em:#00a86b;--emd:light-dark(#007a4e,#3fd69b);--pink:light-dark(#ffd6e0,#4a2430);--pinkink:light-dark(#7a1f38,#ffc2d1);
+--card:light-dark(#ffffff,#0a2018);--line:light-dark(#e4e8e6,#173a2b);--chip:light-dark(#eef7f2,#0f2e21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--em);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lead{margin:0;max-width:60ch;opacity:.92}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.cvbox{background:#fff;color:#0b0b0b;border-radius:14px;padding:18px;box-shadow:0 10px 30px #0003}
+.cvbox label{font-weight:700;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:130px;font:15px/1.5 inherit;font-family:inherit;padding:10px 12px;border:1.5px solid #cfd8d3;border-radius:10px;resize:vertical;background:#fff;color:#0b0b0b}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#0b0b0b;color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffd6e0;outline-offset:2px}
+.file{font-size:14px}
+.mine{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{background:#ffffff1f;border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(26px,3.4vw,34px);line-height:1.1}
+.stat span{font-size:14px;opacity:.9}
+.filters{background:var(--pink);color:var(--pinkink)}
+.filters .band{padding-block:18px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:end}
+.fgrid label{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
+input,select{font:16px inherit;font-family:inherit;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid light-dark(#e9b3c1,#6b3443);background:var(--bg);color:var(--ink)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--em)}
+.countries{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cty{min-height:36px;padding:0 14px;border-radius:999px;background:transparent;color:var(--pinkink);border:1.5px solid currentColor;font-weight:500}
+.cty[aria-pressed=true]{background:var(--pinkink);color:var(--pink)}
+main .band{padding-top:24px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:16px}
+.bar h2{font-size:24px;margin:0}
+.note{font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:12px;align-items:start}
+.card h3{font-size:19px;line-height:1.2;margin:0 0 4px}
+.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta b{color:var(--ink);font-weight:700}
+.ring{width:76px;height:76px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring strong{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.lvl{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;display:inline-block}
+.lvl.h{background:var(--em);color:#fff}.lvl.m{background:var(--pink);color:var(--pinkink)}.lvl.l{background:var(--chip);color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.chip.ok{background:var(--em);color:#fff}
+.chip.miss{background:transparent;border:1px dashed var(--soft);color:var(--soft)}
+.mine .chip{background:#e6f6ee;color:#00543a}
+.sub{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:4px}
+details{border-top:1.5px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p{margin:8px 0 0;font-size:15px;white-space:pre-line}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;flex-wrap:wrap}
+.foot .btn{background:var(--em);color:#fff;min-height:40px}
+.empty{padding:40px;text-align:center;border:1.5px dashed var(--line);border-radius:16px;color:var(--soft)}
+footer{border-top:1.5px solid var(--line);font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+@media(max-width:900px){.top{grid-template-columns:1fr}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid .q{grid-column:1/-1}}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:24px}}
+.status{margin:14px 0 0;font-size:14px;opacity:.9}
+.chk label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.chk input{width:22px;min-height:22px;accent-color:var(--em)}
+.src{font-size:13px;color:var(--soft)}
+.lvl.new{background:#0b0b0b;color:#fff}
+.demo{background:var(--pink);color:var(--pinkink);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500}
+.fgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) auto}
+@media(max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Les offres faites pour ton profil</h1>
+    <p class="lead">Les offres de France Travail, Adzuna et Google Jobs (LinkedIn, Indeed, Welcome to the Jungle, sites carrières…) dans tes zones, mises à jour chaque matin et triées selon leur correspondance avec ton CV.</p>
+    <div class="stats">
+      <div class="stat"><b id="sN">0</b><span>offres trouvées</span></div>
+      <div class="stat"><b id="sH">0</b><span>forte correspondance</span></div>
+      <div class="stat"><b id="sA">0%</b><span>score moyen</span></div>
+    </div>
+    <p class="status" id="status">Chargement des offres…</p>
+  </div>
+  <div class="cvbox">
+    <label for="cv">Ton CV</label>
+    <textarea id="cv" placeholder="Colle ici le texte de ton CV…"></textarea>
+    <div class="row">
+      <button id="go" type="button">Analyser mon CV</button>
+      <input class="file" id="file" type="file" accept=".txt,.pdf" aria-label="Importer un CV en PDF ou texte">
+    </div>
+    <div class="sub" style="margin-top:12px">Compétences détectées</div>
+    <div class="mine" id="mine"></div>
+  </div>
+</div></header>
+
+<section class="filters"><div class="band"><div class="wrap">
+  <div class="fgrid">
+    <div class="q"><label for="q">Mot-clé</label><input id="q" type="search" placeholder="Entreprise, outil, ville…"></div>
+    <div><label for="role">Postes visés (séparés par des virgules)</label><input id="role" type="text" value="Data Engineer, Analytics Engineer, Data Analyst"></div>
+    <div><label for="min">Score minimum : <span id="minv">0</span>%</label><input id="min" type="range" min="0" max="90" step="10" value="0"></div>
+    <div><label for="sort">Trier par</label><select id="sort"><option value="score">Meilleur score</option><option value="date">Plus récentes</option></select></div>
+    <div class="chk"><label><input id="cdi" type="checkbox"> CDI seulement</label></div>
+  </div>
+  <div class="countries" id="ctys" role="group" aria-label="Zones de recherche"></div>
+</div></div></section>
+
+<main><div class="band"><div class="wrap">
+  <div class="bar"><h2 id="count">Offres</h2><span class="note" id="upd"></span></div>
+  <div id="demo" class="demo" hidden>Mode démo : ces offres sont fictives. Les vraies offres apparaîtront dès que la collecte quotidienne aura tourné avec tes clés d'API.</div>
+  <div class="grid" id="list"></div>
+</div></div></main>
+
+<footer class="band"><div class="wrap">Le score combine la part des compétences de l'offre présentes dans ton CV (70 %) et la proximité de l'intitulé avec le plus proche de tes postes visés (30 %). C'est une estimation, pas une garantie. Les descriptions Adzuna sont des extraits : la fiche complète est sur le site d'origine.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const SKILLS={"Python":["python"],"R":["rstudio","langage r"],"SQL":["sql","t-sql","pl/sql","plsql"],"SQL Server":["sql server","mssql"],"PostgreSQL":["postgresql","postgres"],"Oracle":["oracle"],"MySQL":["mysql"],"MongoDB":["mongodb","mongo"],"HBase":["hbase"],"NoSQL":["nosql","cassandra"],"Snowflake":["snowflake"],"Databricks":["databricks"],"Spark":["spark","pyspark"],"Hadoop":["hadoop","hdfs","hive"],"Kafka":["kafka"],"Airflow":["airflow"],"dbt":["dbt"],"Talend":["talend"],"Informatica":["informatica"],"SSIS":["ssis"],"Azure Data Factory":["data factory","adf"],"ESB":["esb"],"ETL/ELT":["etl","elt","etl/elt"],"Pipelines de données":["pipeline","pipelines","data pipeline","data pipelines"],"Data quality":["data quality","qualité des données","qualité de données"],"Modélisation de données":["data modeling","data modelling","modélisation","data warehouse","datawarehouse","entrepôt de données","dimensional"],"BigQuery":["bigquery"],"Redshift":["redshift"],"AWS":["aws","amazon web services","s3","glue","lambda"],"Azure":["azure"],"GCP":["gcp","google cloud"],"Docker":["docker"],"Kubernetes":["kubernetes","k8s"],"Terraform":["terraform"],"Git":["git","github","gitlab"],"CI/CD":["ci/cd","cicd","jenkins","devops"],"Linux":["linux","bash","shell"],"API REST/SOAP":["api","apis","rest","soap"],"Scala":["scala"],"Java":["java"],"Power BI":["power bi","powerbi"],"Tableau":["tableau"],"Power Platform":["power platform","powerplatform","power apps","power automate"],"SharePoint":["sharepoint"],"Excel":["excel"],"Machine learning":["machine learning","ml","scikit-learn","sklearn"],"IA":["intelligence artificielle","ai","llm","genai"],"Big data":["big data"],"Agile/Scrum":["agile","scrum","kanban"],"Anglais":["anglais","english"],"Espagnol":["espagnol","spanish"],"Japonais":["japonais","japanese","jlpt"],"Allemand":["allemand","german"],"Hindi":["hindi"],"Communication":["communication","stakeholder","stakeholders"],"Autonomie":["autonomie","autonome","autonomous"],"Rigueur":["rigueur","rigoureux","attention to detail"]};
+const DEMO=[["Data Engineer Snowflake / dbt","Société fictive Alpha","Paris (75)","paris",1,"CDI","Au sein de la direction data, vous construisez les pipelines ELT vers Snowflake avec dbt et Airflow. SQL avancé, Python, Git et CI/CD. Anglais professionnel."],
+["Ingénieur data Talend","Société fictive Beta","Nanterre (92)","paris",3,"CDI","Développement de jobs Talend, intégration via API REST, SQL Server et Oracle. Contrôles de qualité des données, documentation. Méthode agile."],
+["Data Engineer – Azure","Fictive Gamma Ltd","London","gb",2,"Permanent","Build data pipelines on Azure Data Factory and Databricks (Spark, Python). Strong SQL, data modelling, Git, CI/CD. Stakeholder communication."],
+["Data Engineer (AWS)","Fictive Delta SA","Genève","ch",4,"Permanent","Design ETL pipelines on AWS (S3, Glue, Lambda), Python, SQL, Docker. French and English required. Power BI a plus."],
+["Data Engineer","Fictive Epsilon","Luxembourg","lu",5,"CDI","Pipelines de données pour le reporting réglementaire : Python, SQL, Oracle, Talend, data quality. Français et anglais, allemand apprécié."],
+["Senior Data Engineer","Fictive Zeta Pvt","Bengaluru","in",2,"Full-time","Kafka, Spark, Scala, Airflow, Kubernetes, BigQuery. 5+ years of data engineering experience. English."],
+["Data Engineer (bilingual)","Fictive Eta KK","Tokyo","jp",6,"Full-time","Build ETL/ELT pipelines with Python, SQL and Snowflake on AWS. Business-level Japanese (JLPT N2) and English required. Agile team."]]
+.map((o,i)=>({source:"Démo",title:o[0],company:o[1],location:o[2],zone:o[3],date:new Date(Date.now()-o[4]*864e5).toISOString(),contract:o[5],description:o[6],url:"https://www.adzuna.fr/search?q="+encodeURIComponent(o[0])}));
+const DEMO_ZONES=[["paris","Paris et alentours","France"],["gb","Royaume-Uni","Royaume-Uni"],["ch","Suisse","Suisse"],["lu","Luxembourg","Luxembourg"],["in","Inde","Inde"],["jp","Japon","Japon"]].map(z=>({id:z[0],label:z[1],country:z[2],available:true}));
+const DEFAULT_CV="Data Engineer, recherche un CDI.\nCompétences : Talend, ESB, Data Quality, SQL / MSSQL, ETL / ELT, Pipelines, APIs SOAP/REST.\nCloud & data : AWS, Snowflake, PostgreSQL, Oracle, HBase, MongoDB.\nDéveloppement : Python, R (langage R), Git, Docker.\nOutils : Power BI, Tableau, PowerPlatform, Agile, CI/CD, SharePoint.\nLangues : français, anglais, espagnol, japonais (notions).\nQualités : esprit d'analyse, rigueur, autonomie.";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=s=>String(s??"").replace(/<br\s*\/?>|<\/p>|<\/li>/gi,"\n").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\n{3,}/g,"\n\n").trim();
+const norm=s=>(" "+String(s).toLowerCase()+" ").replace(/[^\p{L}\p{N}#+./-]+/gu," ").replace(/[.,/-]+ /g," ");
+const extract=t=>{const n=norm(t);return Object.keys(SKILLS).filter(k=>SKILLS[k].some(a=>n.includes(" "+a+" ")))};
+const SYN={"ingénieur":"engineer","ingenieur":"engineer","données":"data","donnees":"data","développeur":"developer","developpeur":"developer","analyste":"analyst","ingénierie":"engineering"};
+const words=s=>norm(s).split(" ").filter(w=>w.length>2&&!["des","the","and","pour","with"].includes(w)).map(w=>SYN[w]||w);
+const store={get(k,v){try{const x=localStorage.getItem("emploi."+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem("emploi."+k,JSON.stringify(v))}catch(e){}}};
+let OFFERS=[],ZONES=[],demo=false,cvText=store.get("cv",DEFAULT_CV),mine=[],picked=new Set(store.get("zones",DEMO_ZONES.map(z=>z.id)));
+$("#cv").value=cvText;$("#role").value=store.get("role","Data Engineer, Analytics Engineer, Data Analyst");
+function score(o){
+  if(!mine.length)return 0;
+  const ok=o.skills.filter(s=>mine.includes(s)).length;
+  const sk=ok/Math.max(o.skills.length,3);
+  const tw=new Set(words(o.title));
+  const ti=Math.max(0,...$("#role").value.split(",").map(r=>{const rw=words(r);return rw.length?rw.filter(w=>tw.has(w)).length/rw.length:0}));
+  return Math.round(100*(.7*Math.min(sk,1)+.3*ti));
+}
+const lvl=s=>s>=70?["h","Fortes chances"]:s>=45?["m","Chances moyennes"]:["l","Profil éloigné"];
+const ring=s=>{const c=2*Math.PI*30;return `<div class="ring" aria-label="Score ${s} %"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="${s>=70?"var(--em)":s>=45?"#e0637f":"var(--soft)"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*s/100} ${c}"/></svg><strong>${s}%</strong></div>`};
+const fmt=dt=>isNaN(dt)?"date inconnue":dt.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const ago=dt=>{if(isNaN(dt))return"";const n=Math.floor((Date.now()-dt)/864e5);return n<=0?"aujourd'hui":n===1?"hier":`il y a ${n} jours`};
+const isCDI=c=>!c||/cdi|indétermin|permanent|full.?time|unbefristet/i.test(c);
+function renderZones(){$("#ctys").innerHTML=ZONES.map(z=>`<button type="button" class="cty" data-c="${esc(z.id)}" aria-pressed="${picked.has(z.id)}"${z.available?"":' title="Aucune clé d\'API configurée pour cette zone"'}>${esc(z.label)}${z.available?"":" (clé manquante)"}</button>`).join("")}
+function render(){
+  const q=norm($("#q").value).trim(),min=+$("#min").value,sort=$("#sort").value,cdi=$("#cdi").checked;
+  $("#minv").textContent=min;
+  const rows=OFFERS.map(o=>({...o,s:score(o)})).filter(o=>picked.has(o.zone)&&o.s>=min&&(!cdi||isCDI(o.contract))&&(!q||norm(o.title+" "+o.company+" "+o.location+" "+o.text+" "+o.skills.join(" ")).includes(q)));
+  rows.sort(sort==="date"?(a,b)=>b.d-a.d:(a,b)=>b.s-a.s||b.d-a.d);
+  $("#count").textContent=rows.length+(rows.length>1?" offres":" offre");
+  $("#sN").textContent=rows.length;$("#sH").textContent=rows.filter(o=>o.s>=70).length;
+  $("#sA").textContent=(rows.length?Math.round(rows.reduce((a,o)=>a+o.s,0)/rows.length):0)+"%";
+  $("#list").innerHTML=rows.length?rows.slice(0,300).map(o=>{const[l,lt]=lvl(o.s);const ok=o.skills.filter(s=>mine.includes(s)),miss=o.skills.filter(s=>!mine.includes(s));
+    return `<article class="card"><div class="chead"><div><h3>${esc(o.title)}</h3><div class="meta"><b>${esc(o.company)}</b><span>${esc(o.location)}</span>${o.contract?`<span>${esc(o.contract)}</span>`:""}</div></div>${ring(o.s)}</div>
+    <div class="row" style="margin:0"><span class="lvl ${l}">${lt}</span>${o.isNew?'<span class="lvl new">Nouvelle</span>':""}<span class="src">${esc(o.source)}</span></div>
+    ${ok.length?`<div><div class="sub">Compétences que tu as</div><div class="chips">${ok.map(s=>`<span class="chip ok">${esc(s)}</span>`).join("")}</div></div>`:""}
+    ${miss.length?`<div><div class="sub">À renforcer</div><div class="chips">${miss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join("")}</div></div>`:""}
+    ${!o.skills.length?`<div class="note">Peu de compétences listées dans l'annonce : ouvre la fiche pour juger.</div>`:""}
+    <details><summary>Fiche de poste</summary><p>${esc(o.text)}${o.truncated?"…":""}</p></details>
+    <div class="foot"><span class="note">Publiée le ${fmt(o.d)} · ${ago(o.d)}</span><a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'offre</a></div></article>`}).join("")
+    :`<div class="empty">${OFFERS.length?"Aucune offre ne correspond à ces filtres. Baisse le score minimum ou ajoute des zones.":"Aucune offre chargée pour l'instant."}</div>`;
+}
+function prep(list,upd){return list.map(o=>{const text=clean(o.description);return{...o,text,d:new Date(o.date||o.firstSeen),isNew:!!(upd&&o.firstSeen&&new Date(upd)-new Date(o.firstSeen)<20*36e5&&o.source!=="Démo"),skills:[...new Set([...extract(o.title+" "+text+" "+(o.skills||[]).join(" "))])]}})}
+async function load(){
+  try{
+    const r=await fetch("offers.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();
+    const on=Object.entries(j.sources).filter(([,v])=>v).map(([k])=>({adzuna:"Adzuna",francetravail:"France Travail",jsearch:"JSearch (Google Jobs)"}[k]));
+    demo=!j.offers.length;ZONES=j.zones;OFFERS=demo?prep(DEMO):prep(j.offers,j.updatedAt);
+    $("#status").textContent=demo?"Pas encore d'offres collectées : offres de démonstration.":`Sources : ${on.join(", ")}. Métiers cherchés : ${j.keywords.join(", ")}.`+(j.errors.length?` ${j.errors.length} recherche(s) en erreur lors de la dernière collecte.`:"");
+    $("#upd").textContent="Mis à jour le "+new Date(j.updatedAt).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"});
+  }catch(e){demo=true;ZONES=DEMO_ZONES;OFFERS=prep(DEMO);$("#status").textContent="Pas encore d'offres collectées : offres de démonstration.";$("#upd").textContent=""}
+  $("#demo").hidden=!demo;renderZones();render();
+}
+function analyse(){cvText=$("#cv").value;store.set("cv",cvText);mine=extract(cvText);
+  $("#mine").innerHTML=mine.length?mine.map(s=>`<span class="chip">${esc(s)}</span>`).join(""):'<span class="note">Aucune compétence reconnue pour l\'instant.</span>';render()}
+$("#go").addEventListener("click",analyse);
+$("#file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  try{if(f.name.toLowerCase().endsWith(".pdf")&&window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);t+=(await p.getTextContent()).items.map(x=>x.str).join(" ")+"\n"}$("#cv").value=t}
+  else $("#cv").value=await f.text();analyse()}catch(err){$("#mine").innerHTML='<span class="note">Impossible de lire ce fichier. Colle plutôt le texte du CV.</span>'}});
+$("#ctys").addEventListener("click",e=>{const b=e.target.closest(".cty");if(!b)return;const c=b.dataset.c;picked.has(c)?picked.delete(c):picked.add(c);b.setAttribute("aria-pressed",picked.has(c));store.set("zones",[...picked]);render()});
+["q","min","sort","cdi"].forEach(id=>$("#"+id).addEventListener("input",render));
+$("#role").addEventListener("input",()=>{store.set("role",$("#role").value);render()});
+mine=extract(cvText);analyse();load();
+}
+</script>
+</body>
+</html>

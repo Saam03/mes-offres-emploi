@@ -5,6 +5,10 @@ on:
     - cron: "0 5 * * *"   # tous les jours à 5 h UTC (6 h à Paris en hiver)
   workflow_dispatch:       # bouton "Run workflow" pour lancer à la main
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pages: write

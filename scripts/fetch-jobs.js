@@ -34,7 +34,7 @@ const has = {
 };
 
 async function getJSON(url, opts = {}) {
-  const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(20000) });
+  const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${(await r.text()).slice(0, 200)}`);
   return r.status === 204 ? {} : r.json();
 }
@@ -73,7 +73,22 @@ async function francetravail(zone, kw) {
 }
 
 // --- JSearch (Google for Jobs, via RapidAPI) ---
-async function jsearch(zone, kw) {
+// JSearch limite le nombre de requêtes par seconde : on les fait une par une, espacées, avec une nouvelle tentative.
+let jsQueue = Promise.resolve();
+function jsearch(zone, kw) {
+  const run = jsQueue.then(async () => {
+    for (let attempt = 1; ; attempt++) {
+      try { return await jsearchOnce(zone, kw); }
+      catch (e) {
+        if (attempt >= 3 || !/429|timeout|aborted/i.test(e.message)) throw e;
+        await new Promise(r => setTimeout(r, 5000 * attempt));
+      }
+    }
+  });
+  jsQueue = run.catch(() => {}).then(() => new Promise(r => setTimeout(r, 2000)));
+  return run;
+}
+async function jsearchOnce(zone, kw) {
   // Une seule requête par zone (tous les métiers) pour rester dans le quota gratuit.
   const p = new URLSearchParams({ query: `${kw.split(",").join(" OR ")} in ${zone.jsearch.place}`, country: zone.jsearch.country, date_posted: "month", num_pages: "1" });
   const j = await getJSON(`https://jsearch.p.rapidapi.com/search?${p}`, { headers: { "X-RapidAPI-Key": ENV.JSEARCH_API_KEY, "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } });

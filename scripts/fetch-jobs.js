@@ -3,6 +3,7 @@
 // Les clés d'API viennent du fichier .env (en local) ou des secrets GitHub (en automatique).
 const fs = require("fs");
 const path = require("path");
+const { careerSites } = require("./career-sites");
 
 // --- Lecture du .env (sans dépendance) ---
 const envFile = path.join(__dirname, "..", ".env");
@@ -17,7 +18,7 @@ const KEYWORDS = (ENV.KEYWORDS || "data engineer,analytics engineer,data analyst
 
 // --- Zones de recherche ---
 const ZONES = {
-  paris: { label: "Paris et alentours", country: "France", adzuna: { country: "fr", where: "Paris", distance: 50 }, francetravail: { commune: "75056", distance: 50 } },
+  paris: { label: "Paris et alentours", country: "France", adzuna: { country: "fr", where: "Paris", distance: 50 }, francetravail: { commune: "75056", distance: 50 }, jsearch: { country: "fr", place: "Paris, France" } },
   gb: { label: "Royaume-Uni", country: "Royaume-Uni", adzuna: { country: "gb" } },
   ch: { label: "Suisse", country: "Suisse", adzuna: { country: "ch" } },
   in: { label: "Inde", country: "Inde", adzuna: { country: "in" } },
@@ -72,7 +73,8 @@ async function francetravail(zone, kw) {
 
 // --- JSearch (Google for Jobs, via RapidAPI) ---
 async function jsearch(zone, kw) {
-  const p = new URLSearchParams({ query: `${kw} in ${zone.jsearch.place}`, country: zone.jsearch.country, date_posted: "month", num_pages: "1" });
+  // Une seule requête par zone (tous les métiers) pour rester dans le quota gratuit.
+  const p = new URLSearchParams({ query: `${kw.split(",").join(" OR ")} in ${zone.jsearch.place}`, country: zone.jsearch.country, date_posted: "month", num_pages: "1" });
   const j = await getJSON(`https://jsearch.p.rapidapi.com/search?${p}`, { headers: { "X-RapidAPI-Key": ENV.JSEARCH_API_KEY, "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } });
   return (j.data || []).map(o => ({
     source: "JSearch", title: o.job_title, company: o.employer_name || "Entreprise non précisée",
@@ -91,8 +93,8 @@ async function searchZone(id) {
   for (const kw of KEYWORDS) {
     if (zone.francetravail && has.francetravail) tasks.push(francetravail(zone, kw).catch(e => (errors.push(`France Travail (${zone.label}, ${kw}) : ${e.message}`), [])));
     if (zone.adzuna && has.adzuna) tasks.push(adzuna(zone, kw).catch(e => (errors.push(`Adzuna (${zone.label}, ${kw}) : ${e.message}`), [])));
-    if (zone.jsearch && has.jsearch) tasks.push(jsearch(zone, kw).catch(e => (errors.push(`JSearch (${zone.label}, ${kw}) : ${e.message}`), [])));
   }
+  if (zone.jsearch && has.jsearch) tasks.push(jsearch(zone, KEYWORDS.join(",")).catch(e => (errors.push(`JSearch (${zone.label}) : ${e.message}`), [])));
   return { offers: (await Promise.all(tasks)).flat().map(o => ({ ...o, zone: id, country: zone.country })), errors };
 }
 
@@ -101,6 +103,10 @@ async function searchZone(id) {
   try { previous = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch {}
   const now = new Date().toISOString();
   const parts = await Promise.all(Object.keys(ZONES).map(searchZone));
+  // Sites carrières des grandes entreprises (sans clé)
+  const cs = await careerSites(KEYWORDS);
+  parts.push({ offers: cs.offers.map(o => ({ ...o, country: ZONES[o.zone].country })), errors: cs.report.filter(r => !r.ok).map(r => `Site carrière ${r.company} : ${r.error}`) });
+  console.log("Sites carrières :\n" + cs.report.map(r => `  ${r.ok ? "OK " : "ERR"} ${r.company} ${r.ok ? r.count : r.error}`).join("\n"));
   const errors = parts.flatMap(p => p.errors);
   const firstSeen = new Map((previous.offers || []).map(o => [o.key, o.firstSeen]));
   const byKey = new Map();
@@ -114,13 +120,13 @@ async function searchZone(id) {
   for (const o of previous.offers || []) {
     if (!byKey.has(o.key) && new Date(o.date || o.firstSeen) > limit && Date.now() - new Date(o.lastSeen) < 7 * 864e5) byKey.set(o.key, o);
   }
-  const anySource = Object.values(has).some(Boolean);
+  const anySource = true; // les sites carrières ne demandent pas de clé
   const out = {
-    updatedAt: now, keywords: KEYWORDS, sources: has,
-    zones: Object.entries(ZONES).map(([id, z]) => ({ id, label: z.label, country: z.country, available: !!((z.adzuna && has.adzuna) || (z.francetravail && has.francetravail) || (z.jsearch && has.jsearch)) })),
+    updatedAt: now, keywords: KEYWORDS,
+    sources: { ...has, careerSites: true },
+    zones: Object.entries(ZONES).map(([id, z]) => ({ id, label: z.label, country: z.country, available: true })),
     errors, offers: [...byKey.values()],
   };
-  if (!anySource) { console.log("Aucune clé d'API : rien à collecter (le site affichera les offres de démo)."); }
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(out));
   console.log(`${out.offers.length} offres écrites dans public/offers.json`);

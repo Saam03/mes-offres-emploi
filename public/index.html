@@ -82,9 +82,9 @@ footer{border-top:1.5px solid var(--line);font-size:14px;color:var(--soft)}
 .chk label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
 .chk input{width:22px;min-height:22px;accent-color:var(--em)}
 .src{font-size:13px;color:var(--soft)}
-.lvl.new{background:#0b0b0b;color:#fff}
+.lvl.new{background:#0b0b0b;color:#fff}.lvl.cac{background:#ffd6e0;color:#7a1f38}
 .demo{background:var(--pink);color:var(--pinkink);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500}
-.fgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) auto}
+.fgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) auto}
 @media(max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.fgrid{grid-template-columns:1fr}}
 </style>
@@ -93,7 +93,7 @@ footer{border-top:1.5px solid var(--line);font-size:14px;color:var(--soft)}
 <header class="band"><div class="wrap top">
   <div>
     <h1>Les offres faites pour ton profil</h1>
-    <p class="lead">Les offres de France Travail, Adzuna et Google Jobs (LinkedIn, Indeed, Welcome to the Jungle, sites carrières…) dans tes zones, mises à jour chaque matin et triées selon leur correspondance avec ton CV.</p>
+    <p class="lead">Les offres de France Travail, Adzuna, Google Jobs (LinkedIn, Indeed, Welcome to the Jungle…) et des sites carrières du CAC 40 et des grands groupes dans tes zones, mises à jour chaque matin et triées selon leur correspondance avec ton CV.</p>
     <div class="stats">
       <div class="stat"><b id="sN">0</b><span>offres trouvées</span></div>
       <div class="stat"><b id="sH">0</b><span>forte correspondance</span></div>
@@ -119,6 +119,7 @@ footer{border-top:1.5px solid var(--line);font-size:14px;color:var(--soft)}
     <div><label for="role">Postes visés (séparés par des virgules)</label><input id="role" type="text" value="Data Engineer, Analytics Engineer, Data Analyst"></div>
     <div><label for="min">Score minimum : <span id="minv">0</span>%</label><input id="min" type="range" min="0" max="90" step="10" value="0"></div>
     <div><label for="sort">Trier par</label><select id="sort"><option value="score">Meilleur score</option><option value="date">Plus récentes</option></select></div>
+    <div><label for="src">Provenance</label><select id="src"><option value="">Toutes</option><option value="site">Sites d'entreprises</option><option value="cac">CAC 40</option></select></div>
     <div class="chk"><label><input id="cdi" type="checkbox"> CDI seulement</label></div>
   </div>
   <div class="countries" id="ctys" role="group" aria-label="Zones de recherche"></div>
@@ -171,16 +172,16 @@ const ago=dt=>{if(isNaN(dt))return"";const n=Math.floor((Date.now()-dt)/864e5);r
 const isCDI=c=>!c||/cdi|indétermin|permanent|full.?time|unbefristet/i.test(c);
 function renderZones(){$("#ctys").innerHTML=ZONES.map(z=>`<button type="button" class="cty" data-c="${esc(z.id)}" aria-pressed="${picked.has(z.id)}"${z.available?"":' title="Aucune clé d\'API configurée pour cette zone"'}>${esc(z.label)}${z.available?"":" (clé manquante)"}</button>`).join("")}
 function render(){
-  const q=norm($("#q").value).trim(),min=+$("#min").value,sort=$("#sort").value,cdi=$("#cdi").checked;
+  const srcf=$("#src").value,q=norm($("#q").value).trim(),min=+$("#min").value,sort=$("#sort").value,cdi=$("#cdi").checked;
   $("#minv").textContent=min;
-  const rows=OFFERS.map(o=>({...o,s:score(o)})).filter(o=>picked.has(o.zone)&&o.s>=min&&(!cdi||isCDI(o.contract))&&(!q||norm(o.title+" "+o.company+" "+o.location+" "+o.text+" "+o.skills.join(" ")).includes(q)));
+  const rows=OFFERS.map(o=>({...o,s:score(o)})).filter(o=>picked.has(o.zone)&&(!srcf||(srcf==="cac"?o.cac40:/^Site carrière/.test(o.source)))&&o.s>=min&&(!cdi||isCDI(o.contract))&&(!q||norm(o.title+" "+o.company+" "+o.location+" "+o.text+" "+o.skills.join(" ")).includes(q)));
   rows.sort(sort==="date"?(a,b)=>b.d-a.d:(a,b)=>b.s-a.s||b.d-a.d);
   $("#count").textContent=rows.length+(rows.length>1?" offres":" offre");
   $("#sN").textContent=rows.length;$("#sH").textContent=rows.filter(o=>o.s>=70).length;
   $("#sA").textContent=(rows.length?Math.round(rows.reduce((a,o)=>a+o.s,0)/rows.length):0)+"%";
   $("#list").innerHTML=rows.length?rows.slice(0,300).map(o=>{const[l,lt]=lvl(o.s);const ok=o.skills.filter(s=>mine.includes(s)),miss=o.skills.filter(s=>!mine.includes(s));
     return `<article class="card"><div class="chead"><div><h3>${esc(o.title)}</h3><div class="meta"><b>${esc(o.company)}</b><span>${esc(o.location)}</span>${o.contract?`<span>${esc(o.contract)}</span>`:""}</div></div>${ring(o.s)}</div>
-    <div class="row" style="margin:0"><span class="lvl ${l}">${lt}</span>${o.isNew?'<span class="lvl new">Nouvelle</span>':""}<span class="src">${esc(o.source)}</span></div>
+    <div class="row" style="margin:0"><span class="lvl ${l}">${lt}</span>${o.cac40?'<span class="lvl cac">CAC 40</span>':""}${o.isNew?'<span class="lvl new">Nouvelle</span>':""}<span class="src">${esc(o.source)}</span></div>
     ${ok.length?`<div><div class="sub">Compétences que tu as</div><div class="chips">${ok.map(s=>`<span class="chip ok">${esc(s)}</span>`).join("")}</div></div>`:""}
     ${miss.length?`<div><div class="sub">À renforcer</div><div class="chips">${miss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join("")}</div></div>`:""}
     ${!o.skills.length?`<div class="note">Peu de compétences listées dans l'annonce : ouvre la fiche pour juger.</div>`:""}
@@ -192,7 +193,7 @@ function prep(list,upd){return list.map(o=>{const text=clean(o.description);retu
 async function load(){
   try{
     const r=await fetch("offers.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();
-    const on=Object.entries(j.sources).filter(([,v])=>v).map(([k])=>({adzuna:"Adzuna",francetravail:"France Travail",jsearch:"JSearch (Google Jobs)"}[k]));
+    const on=Object.entries(j.sources).filter(([,v])=>v).map(([k])=>({adzuna:"Adzuna",francetravail:"France Travail",jsearch:"JSearch (Google Jobs)",careerSites:"sites carrières des grandes entreprises"}[k]));
     demo=!j.offers.length;ZONES=j.zones;OFFERS=demo?prep(DEMO):prep(j.offers,j.updatedAt);
     $("#status").textContent=demo?"Pas encore d'offres collectées : offres de démonstration.":`Sources : ${on.join(", ")}. Métiers cherchés : ${j.keywords.join(", ")}.`+(j.errors.length?` ${j.errors.length} recherche(s) en erreur lors de la dernière collecte.`:"");
     $("#upd").textContent="Mis à jour le "+new Date(j.updatedAt).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"});
@@ -207,7 +208,7 @@ $("#file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)r
     const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);t+=(await p.getTextContent()).items.map(x=>x.str).join(" ")+"\n"}$("#cv").value=t}
   else $("#cv").value=await f.text();analyse()}catch(err){$("#mine").innerHTML='<span class="note">Impossible de lire ce fichier. Colle plutôt le texte du CV.</span>'}});
 $("#ctys").addEventListener("click",e=>{const b=e.target.closest(".cty");if(!b)return;const c=b.dataset.c;picked.has(c)?picked.delete(c):picked.add(c);b.setAttribute("aria-pressed",picked.has(c));store.set("zones",[...picked]);render()});
-["q","min","sort","cdi"].forEach(id=>$("#"+id).addEventListener("input",render));
+["q","min","sort","cdi","src"].forEach(id=>$("#"+id).addEventListener("input",render));
 $("#role").addEventListener("input",()=>{store.set("role",$("#role").value);render()});
 mine=extract(cvText);analyse();load();
 }

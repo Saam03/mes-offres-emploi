@@ -7,7 +7,8 @@ Site qui rassemble chaque matin les offres **Data Engineer, Analytics Engineer e
 - `scripts/fetch-jobs.js` interroge les API et écrit `public/offers.json`.
   - **France Travail** : Paris et 50 km autour.
   - **Adzuna** : Paris, Royaume-Uni, Suisse, Inde.
-  - **JSearch** (Google Jobs, qui reprend LinkedIn, Indeed, Welcome to the Jungle, les sites carrières…) : Japon, Luxembourg.
+  - **JSearch** (Google Jobs, qui reprend LinkedIn, Indeed, Welcome to the Jungle et beaucoup de sites carrières) : Paris, Japon, Luxembourg.
+  - **Sites carrières des grandes entreprises** (`scripts/career-sites.js`, sans clé) : les entreprises dont le site carrière repose sur Workday ou SmartRecruiters (Sanofi, Airbus, Air Liquide, Pernod Ricard, Renault, Stellantis, Michelin, Chanel, Accenture…). La liste se complète en haut du fichier. Les groupes qui ont un site maison (L'Oréal, Orange, TotalEnergies, BNP Paribas…) sont couverts via Google Jobs quand ils y publient.
 - `public/index.html` est le site. Il lit `offers.json`, extrait les compétences de ton CV et de chaque offre, puis calcule le score.
 - `.github/workflows/daily.yml` lance la collecte tous les jours à 6 h (heure de Paris) et publie le site sur GitHub Pages.
 
@@ -30,6 +31,10 @@ cd public && python3 -m http.server 8000
 ```
 
 Sans clé, le site affiche des offres de démonstration fictives.
+
+## Tester les sites carrières
+
+Onglet Actions › « Tester les sites carrières » › Run workflow : affiche pour chaque entreprise si la lecture fonctionne.
 
 ## Réglages
 

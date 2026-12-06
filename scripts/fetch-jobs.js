@@ -19,9 +19,9 @@ const KEYWORDS = (ENV.KEYWORDS || "data engineer,analytics engineer,data analyst
 // --- Zones de recherche ---
 const ZONES = {
   paris: { label: "Paris et alentours", country: "France", adzuna: { country: "fr", where: "Paris", distance: 50 }, francetravail: { commune: "75056", distance: 50 }, jsearch: { country: "fr", place: "Paris, France" } },
-  gb: { label: "Royaume-Uni", country: "Royaume-Uni", adzuna: { country: "gb" } },
-  ch: { label: "Suisse", country: "Suisse", adzuna: { country: "ch" } },
-  in: { label: "Inde", country: "Inde", adzuna: { country: "in" } },
+  gb: { label: "Royaume-Uni", country: "Royaume-Uni", adzuna: { country: "gb" }, jsearch: { country: "gb", place: "United Kingdom" } },
+  ch: { label: "Suisse", country: "Suisse", adzuna: { country: "ch" }, jsearch: { country: "ch", place: "Switzerland" } },
+  in: { label: "Inde", country: "Inde", adzuna: { country: "in" }, jsearch: { country: "in", place: "India" } },
   lu: { label: "Luxembourg", country: "Luxembourg", jsearch: { country: "lu", place: "Luxembourg" } },
   jp: { label: "Japon", country: "Japon", jsearch: { country: "jp", place: "Japan" } },
 };

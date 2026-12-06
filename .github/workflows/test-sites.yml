@@ -15,4 +15,3 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/career-sites.js
-      - run: node scripts/probe-ats.js

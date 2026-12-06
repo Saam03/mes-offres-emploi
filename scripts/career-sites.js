@@ -1,35 +1,51 @@
 // Offres publiées directement sur les sites carrières des grandes entreprises.
-// On lit les mêmes listes publiques que celles affichées par leurs pages carrières,
-// une fois par jour et en petit volume.
+// On utilise uniquement les API publiques prévues pour diffuser les offres
+// (SmartRecruiters, Greenhouse, Lever), une fois par jour et en petit volume.
+// Workday (Sanofi, Airbus, Air Liquide, Renault, Michelin…) refuse les lectures automatiques :
+// ces offres arrivent via Google Jobs (JSearch) quand l'entreprise y publie.
 //
-// Pour ajouter une entreprise :
-//  - Workday : l'adresse de son site ressemble à https://TENANT.wdN.myworkdayjobs.com/fr-FR/SITE
-//    -> { name, ats: "workday", tenant: "TENANT", wd: "wdN", site: "SITE" }
-//  - SmartRecruiters : l'adresse ressemble à https://jobs.smartrecruiters.com/IDENTIFIANT
-//    -> { name, ats: "smartrecruiters", id: "IDENTIFIANT" }
+// Pour ajouter une entreprise, regarde l'adresse de sa page d'offres :
+//  - https://jobs.smartrecruiters.com/IDENTIFIANT   -> { name, ats: "smartrecruiters", id: "IDENTIFIANT" }
+//  - https://boards.greenhouse.io/IDENTIFIANT       -> { name, ats: "greenhouse", id: "IDENTIFIANT" }
+//  - https://jobs.lever.co/IDENTIFIANT              -> { name, ats: "lever", id: "IDENTIFIANT" }
 
 const COMPANIES = [
-  // CAC 40
-  { name: "Sanofi", ats: "workday", tenant: "sanofi", wd: "wd3", site: "SanofiCareers", cac40: true },
-  { name: "Airbus", ats: "workday", tenant: "ag", wd: "wd3", site: "Airbus", cac40: true },
-  { name: "Air Liquide", ats: "workday", tenant: "airliquidehr", wd: "wd3", site: "AirLiquideExternalCareer", cac40: true },
-  { name: "Pernod Ricard", ats: "workday", tenant: "pernodricard", wd: "wd3", site: "pernod-ricard", cac40: true },
-  { name: "Renault Group", ats: "workday", tenant: "alliancewd", wd: "wd3", site: "renault-group-careers", cac40: true },
-  { name: "Stellantis", ats: "workday", tenant: "stellantis", wd: "wd3", site: "External_Career_Site_ID01", cac40: true },
-  { name: "Michelin", ats: "workday", tenant: "michelinhr", wd: "wd3", site: "Michelin", cac40: true },
-  { name: "Kering", ats: "workday", tenant: "kering", wd: "wd3", site: "Kering", cac40: true }, // à vérifier
-  // Autres grandes entreprises
-  { name: "Chanel", ats: "workday", tenant: "cc", wd: "wd3", site: "ChanelCareers" },
-  { name: "Accenture", ats: "workday", tenant: "accenture", wd: "wd103", site: "AccentureCareers" },
-  { name: "Havas", ats: "workday", tenant: "havas", wd: "wd3", site: "GroupExternalCareerSite" },
-  { name: "Ardian", ats: "workday", tenant: "ardian", wd: "wd103", site: "ArdianCareers" },
-  { name: "Pierre Fabre", ats: "workday", tenant: "pierrefabre", wd: "wd3", site: "External_Career_Site" },
-  { name: "Rothschild & Co", ats: "workday", tenant: "rothschildandco", wd: "wd3", site: "RothschildAndCo_Lateral" },
-  { name: "onepoint", ats: "workday", tenant: "onepoint", wd: "wd3", site: "OnepointFR" },
+  // SmartRecruiters (API publique officielle)
+  { name: "LVMH", ats: "smartrecruiters", id: "LVMH", cac40: true },
+  { name: "Thales", ats: "smartrecruiters", id: "Thales", cac40: true },
+  { name: "Saint-Gobain", ats: "smartrecruiters", id: "SaintGobain", cac40: true },
+  { name: "Accor", ats: "smartrecruiters", id: "Accor" },
+  { name: "Sodexo", ats: "smartrecruiters", id: "Sodexo" },
+  { name: "Eurofins", ats: "smartrecruiters", id: "Eurofins" },
+  { name: "Bosch", ats: "smartrecruiters", id: "BoschGroup" },
+  { name: "Sopra Steria", ats: "smartrecruiters", id: "SopraSteria1" },
+  { name: "Alten", ats: "smartrecruiters", id: "Alten" },
+  { name: "Devoteam", ats: "smartrecruiters", id: "Devoteam" },
+  { name: "Forvis Mazars", ats: "smartrecruiters", id: "Mazars" },
+  { name: "Sia Partners", ats: "smartrecruiters", id: "Sia" },
+  { name: "Ubisoft", ats: "smartrecruiters", id: "Ubisoft2" },
   { name: "Iliad (Free)", ats: "smartrecruiters", id: "Iliad-Free" },
   { name: "Talan", ats: "smartrecruiters", id: "Talan" },
-  { name: "Ubisoft", ats: "smartrecruiters", id: "Ubisoft2" }, // à vérifier
   { name: "Meetic", ats: "smartrecruiters", id: "MeeticGroup" },
+  // Greenhouse (API publique officielle)
+  { name: "Datadog", ats: "greenhouse", id: "datadog" },
+  { name: "Databricks", ats: "greenhouse", id: "databricks" },
+  { name: "Stripe", ats: "greenhouse", id: "stripe" },
+  { name: "Airbnb", ats: "greenhouse", id: "airbnb" },
+  { name: "Dataiku", ats: "greenhouse", id: "dataiku" },
+  { name: "Mirakl", ats: "greenhouse", id: "mirakl" },
+  { name: "Algolia", ats: "greenhouse", id: "algolia" },
+  { name: "Deliveroo", ats: "greenhouse", id: "deliveroo" },
+  { name: "Monzo", ats: "greenhouse", id: "monzo" },
+  { name: "PayPay", ats: "greenhouse", id: "paypay" },
+  // Lever (API publique officielle)
+  { name: "Spotify", ats: "lever", id: "spotify" },
+  { name: "Palantir", ats: "lever", id: "palantir" },
+  { name: "Malt", ats: "lever", id: "malt" },
+  { name: "Paytm", ats: "lever", id: "paytm" },
+  { name: "Meesho", ats: "lever", id: "meesho" },
+  { name: "Zeta", ats: "lever", id: "zeta" },
+  { name: "CRED", ats: "lever", id: "cred" },
 ];
 
 // Rattache un lieu à une des zones de recherche.
@@ -61,36 +77,35 @@ const titleMatches = (title, keywords) => {
   return keywords.some(k => k.toLowerCase().split(/\s+/).every(w => t.includes(w)));
 };
 
-// --- Workday ---
-async function workday(c, keywords, maxDetails) {
-  const base = `https://${c.tenant}.${c.wd}.myworkdayjobs.com`;
-  const api = `${base}/wday/cxs/${c.tenant}/${c.site}`;
-  const found = new Map();
-  for (const kw of keywords) {
-    for (let offset = 0; offset < 100; offset += 20) {
-      const j = await getJSON(`${api}/jobs`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ appliedFacets: {}, limit: 20, offset, searchText: kw }) });
-      for (const p of j.jobPostings || []) if (p.externalPath && titleMatches(p.title, keywords)) found.set(p.externalPath, p);
-      if (!j.jobPostings || j.jobPostings.length < 20) break;
-      await sleep(300);
-    }
-  }
+// --- Greenhouse ---
+const decode = h => String(h || "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+async function greenhouse(c, keywords, max) {
+  const j = await getJSON(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(c.id)}/jobs?content=true`);
   const offers = [];
-  for (const p of [...found.values()]) {
-    if (offers.length >= maxDetails) break;
-    let zone = zoneOf(p.locationsText);
-    let info = null;
-    if (zone || /locations?/i.test(p.locationsText || "")) {
-      try { info = (await getJSON(`${api}${p.externalPath}`)).jobPostingInfo; } catch { info = null; }
-      await sleep(300);
-      if (info) zone = zoneOf([info.location, ...(info.additionalLocations || []), info.country?.descriptor].join(" | ")) || zone;
-    }
+  for (const p of j.jobs || []) {
+    if (offers.length >= max || !titleMatches(p.title, keywords)) continue;
+    const loc = [p.location?.name, ...(p.offices || []).map(o => o.name)].filter(Boolean).join(" | ");
+    const zone = zoneOf(loc);
     if (!zone) continue;
-    offers.push({
-      source: `Site carrière ${c.name}`, company: c.name, title: p.title, zone,
-      location: info?.location || p.locationsText || "", date: info?.startDate || null,
-      contract: info?.timeType || "", description: info?.jobDescription || "",
-      url: info?.externalUrl || `${base}/fr-FR/${c.site}${p.externalPath}`, cac40: !!c.cac40,
-    });
+    offers.push({ source: `Site carrière ${c.name}`, company: c.name, title: p.title, zone, location: p.location?.name || loc,
+      date: p.first_published || p.updated_at, contract: "", description: decode(p.content), url: p.absolute_url, cac40: !!c.cac40 });
+  }
+  return offers;
+}
+
+// --- Lever ---
+async function lever(c, keywords, max) {
+  const j = await getJSON(`https://api.lever.co/v0/postings/${encodeURIComponent(c.id)}?mode=json`);
+  const offers = [];
+  for (const p of j || []) {
+    if (offers.length >= max || !titleMatches(p.text, keywords)) continue;
+    const loc = [p.categories?.location, ...(p.categories?.allLocations || []), p.country].filter(Boolean).join(" | ");
+    const zone = zoneOf(loc + (p.country ? ` | ${{ FR: "France", GB: "United Kingdom", CH: "Switzerland", IN: "India", LU: "Luxembourg", JP: "Japan" }[p.country] || ""}` : ""));
+    if (!zone || (zone === "paris" && !zoneOf(p.categories?.location || ""))) continue;
+    offers.push({ source: `Site carrière ${c.name}`, company: c.name, title: p.text, zone, location: p.categories?.location || loc,
+      date: p.createdAt ? new Date(p.createdAt).toISOString() : null, contract: p.categories?.commitment || "",
+      description: [p.descriptionPlain, ...(p.lists || []).map(l => `${l.text}\n${String(l.content || "").replace(/<[^>]+>/g, " ")}`), p.additionalPlain].filter(Boolean).join("\n"),
+      url: p.hostedUrl, cac40: !!c.cac40 });
   }
   return offers;
 }
@@ -127,7 +142,8 @@ async function careerSites(keywords, { maxDetails = 25 } = {}) {
   const report = [], offers = [];
   for (const c of COMPANIES) {
     try {
-      const list = c.ats === "workday" ? await workday(c, keywords, maxDetails) : await smartrecruiters(c, keywords, maxDetails);
+      const fn = { smartrecruiters, greenhouse, lever }[c.ats];
+      const list = await fn(c, keywords, maxDetails);
       offers.push(...list);
       report.push({ company: c.name, ok: true, count: list.length });
     } catch (e) {

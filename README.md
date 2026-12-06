@@ -6,9 +6,9 @@ Site qui rassemble chaque matin les offres **Data Engineer, Analytics Engineer e
 
 - `scripts/fetch-jobs.js` interroge les API et écrit `public/offers.json`.
   - **France Travail** : Paris et 50 km autour.
-  - **Adzuna** : Paris, Royaume-Uni, Suisse, Inde.
-  - **JSearch** (Google Jobs, qui reprend LinkedIn, Indeed, Welcome to the Jungle et beaucoup de sites carrières) : Paris, Japon, Luxembourg.
-  - **Sites carrières des grandes entreprises** (`scripts/career-sites.js`, sans clé) : les entreprises dont le site carrière repose sur Workday ou SmartRecruiters (Sanofi, Airbus, Air Liquide, Pernod Ricard, Renault, Stellantis, Michelin, Chanel, Accenture…). La liste se complète en haut du fichier. Les groupes qui ont un site maison (L'Oréal, Orange, TotalEnergies, BNP Paribas…) sont couverts via Google Jobs quand ils y publient.
+  - **Adzuna** (facultatif, devenu payant) : Paris, Royaume-Uni, Suisse, Inde.
+  - **JSearch** (Google Jobs, qui reprend LinkedIn, Indeed, Welcome to the Jungle et beaucoup de sites carrières) : toutes les zones, une requête par zone et par jour.
+  - **Sites carrières des grandes entreprises** (`scripts/career-sites.js`, sans clé) : 33 entreprises dont le site d'offres repose sur SmartRecruiters, Greenhouse ou Lever (LVMH, Thales, Saint-Gobain, Accor, Sodexo, Bosch, Sopra Steria, Ubisoft, Datadog, Stripe, Spotify, PayPay…). Ces trois services proposent une API publique prévue pour diffuser les offres. Workday (Sanofi, Airbus, Renault, Michelin…) refuse les lectures automatiques, et les groupes à site maison (L'Oréal, Orange, TotalEnergies, BNP Paribas…) n'ont pas d'API : leurs offres arrivent via Google Jobs quand ils y publient.
 - `public/index.html` est le site. Il lit `offers.json`, extrait les compétences de ton CV et de chaque offre, puis calcule le score.
 - `.github/workflows/daily.yml` lance la collecte tous les jours à 6 h (heure de Paris) et publie le site sur GitHub Pages.
 
@@ -16,7 +16,7 @@ Site qui rassemble chaque matin les offres **Data Engineer, Analytics Engineer e
 
 | Source | Où s'inscrire | Variables |
 |---|---|---|
-| Adzuna | https://developer.adzuna.com/signup | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` |
+| Adzuna (facultatif, payant) | https://developer.adzuna.com/signup | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` |
 | France Travail | https://francetravail.io (créer une application, API « Offres d'emploi v2 ») | `FRANCE_TRAVAIL_CLIENT_ID`, `FRANCE_TRAVAIL_CLIENT_SECRET` |
 | JSearch | https://rapidapi.com (API « JSearch », plan gratuit) | `JSEARCH_API_KEY` |
 
